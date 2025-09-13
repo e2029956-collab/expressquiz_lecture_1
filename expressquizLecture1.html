@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Медиаграмотность Викторина</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+        }
+        .header {
+            margin-bottom: 30px;
+        }
+        .title {
+            font-size: 2.5em;
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .subtitle {
+            font-size: 1.2em;
+            color: #ffffff;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: #333333;
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 2px solid #ffffff;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffffff;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            color: #ffffff;
+        }
+        .card-container {
+            background: #222222;
+            border: 3px solid #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            min-height: 350px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+        .timer-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 5px;
+            background: #ffffff;
+            border-radius: 20px 20px 0 0;
+            transition: width 0.1s linear;
+        }
+        .question-text {
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            color: #ffffff;
+        }
+        .highlight {
+            background: #ffffff;
+            padding: 3px 8px;
+            border-radius: 5px;
+            color: #000000;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            background: #444444;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 15px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .option-btn:hover {
+            background: #666666;
+            transform: translateY(-2px);
+        }
+        .option-btn.correct {
+            background: #008800;
+            border-color: #00ff00;
+            animation: pulse 0.5s;
+        }
+        .option-btn.incorrect {
+            background: #880000;
+            border-color: #ff0000;
+            animation: shake 0.5s;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .feedback {
+            font-size: 1.3em;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+        .feedback.correct {
+            background: #004400;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+        }
+        .feedback.incorrect {
+            background: #440000;
+            color: #ff0000;
+            border: 2px solid #ff0000;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #444444;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #666666;
+            transform: translateY(-2px);
+        }
+        .btn.primary {
+            background: #666666;
+            border-color: #ffffff;
+        }
+        .start-screen, .end-screen {
+            background: #222222;
+            border: 3px solid #ffffff;
+            border-radius: 20px;
+            padding: 40px;
+        }
+        .mode-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .mode-card {
+            background: #333333;
+            padding: 25px;
+            border-radius: 15px;
+            border: 2px solid #ffffff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .mode-card:hover {
+            background: #555555;
+            transform: translateY(-5px);
+        }
+        .mode-title {
+            font-size: 1.5em;
+            color: #ffffff;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .mode-description {
+            color: #ffffff;
+            line-height: 1.4;
+        }
+        .category-filter {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background: #444444;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        .filter-btn.active {
+            background: #666666;
+            border-color: #ffffff;
+            color: #ffffff;
+        }
+        @media (max-width: 768px) {
+            .title { font-size: 2em; }
+            .stats { gap: 20px; }
+            .card-container { padding: 25px; }
+            .question-text { font-size: 1.4em; }
+            .options { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="startScreen" class="start-screen">
+            <h1 class="title">🧠 Медиаграмотность Викторина</h1>
+            <p class="subtitle">Быстрая проверка знаний по медиаграмотности</p>
+            
+            <div class="category-filter">
+                <button class="filter-btn active" data-category="all">Все темы</button>
+                <button class="filter-btn" data-category="competence">Компетенции медиаграмотности</button>
+                <button class="filter-btn" data-category="evolution">Эволюция СМИ</button>
+                <button class="filter-btn" data-category="corporations">Медиякорпорации</button>
+                <button class="filter-btn" data-category="journalism-theory">Теория журналистики</button>
+                <button class="filter-btn" data-category="functions">Функции журналистики</button>
+                <button class="filter-btn" data-category="challenges">Современные вызовы медиа</button>
+            </div>
+            
+            <div class="mode-selection">
+                <div class="mode-card" onclick="startGame('speed')">
+                    <div class="mode-title">⚡ Быстрая викторина</div>
+                    <div class="mode-description">10 секунд на вопрос<br>Проверьте свои знания быстро</div>
+                </div>
+                <div class="mode-card" onclick="startGame('practice')">
+                    <div class="mode-title">📚 Практика</div>
+                    <div class="mode-description">Без ограничения времени<br>Изучайте в своем темпе</div>
+                </div>
+                <div class="mode-card" onclick="startGame('challenge')">
+                    <div class="mode-title">🔥 Экспертный уровень</div>
+                    <div class="mode-description">5 секунд на вопрос<br>Для настоящих экспертов</div>
+                </div>
+            </div>
+        </div>
+        <div id="gameScreen" style="display: none;">
+            <div class="header">
+                <h1 class="title">🧠 Медиаграмотность Викторина</h1>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number" id="score">0</div>
+                    <div class="stat-label">Правильных</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="total">0</div>
+                    <div class="stat-label">Всего</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="streak">0</div>
+                    <div class="stat-label">Серия</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="timeLeft">10</div>
+                    <div class="stat-label">Время</div>
+                </div>
+            </div>
+            <div class="card-container">
+                <div class="timer-bar" id="timerBar"></div>
+                <div class="question-text" id="questionText">Загрузка вопроса...</div>
+                <div class="options" id="optionsContainer"></div>
+                <div id="feedback" class="feedback" style="display: none;"></div>
+            </div>
+            <div class="controls">
+                <button class="btn" onclick="skipQuestion()">Пропустить</button>
+                <button class="btn" onclick="pauseGame()" id="pauseBtn">Пауза</button>
+                <button class="btn" onclick="endGame()">Закончить игру</button>
+            </div>
+        </div>
+        <div id="endScreen" class="end-screen" style="display: none;">
+            <h2 style="color: #ffffff; margin-bottom: 20px; font-weight: bold;">🎯 Игра завершена!</h2>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number" id="finalScore">0</div>
+                    <div class="stat-label">Правильных</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="finalTotal">0</div>
+                    <div class="stat-label">Всего</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number" id="finalAccuracy">0%</div>
+                    <div class="stat-label">Точность</div>
+                </div>
+            </div>
+            <div style="margin: 30px 0;">
+                <p id="finalMessage" style="font-size: 1.3em; margin-bottom: 20px; color: #ffffff; font-weight: bold;"></p>
+            </div>
+            <div class="controls">
+                <button class="btn primary" onclick="restartGame()">Играть снова</button>
+                <button class="btn" onclick="backToMenu()">Главное меню</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Компетенции медиаграмотности
+            { type: 'competence', text: 'Что такое понимание цели и авторства?', answer: 'Способность идентифицировать автора, источник информации и анализировать их возможные мотивы и предвзятость', options: ['Способность идентифицировать автора', 'Умение проверять факты', 'Анализирование данных', 'Критическое мышление'] },
+            { type: 'competence', text: 'Что такое верификация и фактчекинг?', answer: 'Этот процесс включает проверку фактов с помощью инструментов обратного поиска изображений, карт, архивов новостей и официальных данных', options: ['Проверка достоверности информации', 'Анализ статистики', 'Исследование источников', 'Оценка аргументов'] },
+            { type: 'competence', text: 'Что такое confirmation bias (предвзятость подтверждения)?', answer: 'Именно эта предвзятость заставляет людей искать информацию, подтверждающую их существующие убеждения', options: ['Предубежденность в пользу своих взглядов', 'Неспособность воспринимать новые идеи', 'Склонность к обобщениям', 'Недостаток критического мышления'] },
+            { type: 'competence', text: 'Что такое "фильтрующий пузырь"?', answer: 'Такое название получили алгоритмические механизмы, которые ограничивают информационное пространство пользователя', options: ['Персонализированная лента', 'Социальная изоляция', 'Алгоритмическая фильтрация', 'Цензура информации'] },
+            { type: 'competence', text: 'Что такое создание и распространение контента?', answer: 'Эта компетенция включает умение создавать ясный, точный и этичный контент для разных аудиторий и платформ', options: ['Продвижение продуктов', 'Разработка стратегии', 'Создание информационного материала', 'Реклама услуг'] },
+            
+            // Эволюция СМИ
+            { type: 'evolution', text: 'К какому типу медиа относится период 15 лет? Что произошло?', answer: 'Столько лет потребовалось телевидению для достижения аудитории в 50 миллионов пользователей', options: ['Телевидение', 'Интернет', 'Радио', 'Газеты'] },
+            { type: 'evolution', text: 'К какому типу медиа относится период 5 лет? Что произошло?', answer: 'Именно столько лет понадобилось интернету, чтобы достичь аудитории в 50 миллионов пользователей', options: ['Интернет', 'Мобильные приложения', 'Социальные сети', 'Подкасты'] },
+            { type: 'evolution', text: 'Что такое медиаконвергенция?', answer: 'Этот процесс интеграции традиционных и новых медиа сопровождается дублированием контента и созданием альтернативных площадок в интернете', options: ['Объединение медиаформатов', 'Конкуренция между медиа', 'Переход на цифровые носители', 'Интеграция технологий'] },
+            { type: 'evolution', text: 'В чем особенность распространения и охвата аудитории периодической печати?', answer: 'Именно этому медияносителю потребовалось около ста лет для достижения значительного охвата аудитории', options: ['Медленное распространение', 'Географическая ограниченность', 'Высокая стоимость', 'Долгий срок доставки'] },
+            { type: 'evolution', text: 'Что произошло в 2018 году?', answer: 'В этом году объем мировой индустрии развлечений и медиа составил 2,1 трлн долларов', options: ['Рост рынка цифровых медиа', 'Пик популярности социальных сетей', 'Начало эры виртуальной реальности', 'Резкое падение доходов от рекламы'] },
+            
+            // Медиякорпорации
+            { type: 'corporations', text: 'К чему относится цифра 10, если говорить о медиакорпорациях?', answer: 'Примерно столько ведущих мировых медиаконгломератов составляют первый ярус медиакорпораций', options: ['Количество корпораций', 'Прибыль компаний', 'Число сотрудников', 'Возраст руководителей'] },
+            { type: 'corporations', text: 'Какие медиакорпорации относятся к первому ярусу?', answer: 'The Walt Disney Company, Warner Bros. Discovery, Netflix и Paramount Global относятся именно к этому ярусу медиакорпораций', options: ['Международные компании', 'Крупнейшие конгломераты', 'Технологические гиганты', 'Региональные издатели'] },
+            { type: 'corporations', text: 'Какие медиахолдинги считаются самыми крупными в России?', answer: 'ВГТРК, "Первый канал", "Национальная Медиа Группа" и "Газпром-медиа Холдинг" являются крупнейшими медиахолдингами этой страны', options: ['Государственные холдинги', 'Частные компании', 'Иностранные инвесторы', 'Местные издательства'] },
+            { type: 'corporations', text: 'К чему относится цифра 500 при упоминании о медиакорпорациях?', answer: 'Именно столько компаний составляют второй ярус медиакорпораций, сосредоточенных на региональных рынках', options: ['Количество компаний', 'Объем инвестиций', 'Число сотрудников', 'Прибыль корпораций'] },
+            { type: 'corporations', text: 'Когда началось развитие виртуальной реальности (VR)?', answer: 'Эта технология начала развиваться в 2015 году, а к 2018 году объем её рынка составил 2,2 млрд долларов', options: ['2015 год', '2010 год', '2020 год', '2005 год'] },
+            
+            // Теория журналистики
+            { type: 'journalism-theory', text: 'Как переводится с французского слово "журналистика"?', answer: 'От французского "journal" - "дневник", а "jour" - день', options: ['Дневник', 'Новости', 'Информация', 'Публикация'] },
+            { type: 'journalism-theory', text: 'К чему относятся эти 7 сокращений: (У, РО, Ж, Т, К, МА, СИ)?', answer: 'Именно столько основных "действующих сил" включает система функционирования журналистики', options: ['Отделы редакции', 'Жанры публикаций', 'Форматы контента', 'Типы СМИ'] },
+            { type: 'journalism-theory', text: 'Кто такой журналист (Ж)?', answer: 'Эта "действующая сила" включает штатных и внештатных работников редакций от корреспондента до главного редактора', options: ['Автор материалов', 'Редактор', 'Корректор', 'Фотоjournalist'] },
+            { type: 'journalism-theory', text: 'Что такое руководящие органы (РО)?', answer: 'Государственные институты, которые принимают законы, регламентирующие деятельность журналистики', options: ['Министерство культуры', 'Редакционный совет', 'Государственная комиссия', 'Регулирующие органы'] },
+            { type: 'journalism-theory', text: 'Что такое массовая аудитория (МА)?', answer: 'Эта часть общества, на которую ориентированы СМИ. МА может быть расчетной, реальной или потенциальной', options: ['Читатели газет', 'Зрители ТВ', 'Пользователи интернета', 'Целевая группа'] },
+            
+            // Функции журналистики
+            { type: 'functions', text: 'Что такое информационно-коммуникативная функция?', answer: 'Эта функция отвечает за сообщение данных и налаживание контакта с аудиторией', options: ['Передача информации', 'Развлечение', 'Образование', 'Пропаганда'] },
+            { type: 'functions', text: 'Что такое рекреативная функция?', answer: 'Эта функция направлена на развлечение аудитории', options: ['Развлекательные программы', 'Новости', 'Аналитика', 'Обучение'] },
+            { type: 'functions', text: 'Что такое идеологическая функция?', answer: 'Эта функция отвечает за укрепление в сознании общества определенного мнения или типа поведения', options: ['Политическая пропаганда', 'Реклама товаров', 'Научные исследования', 'Культурные мероприятия'] },
+            { type: 'functions', text: 'Что такое интеграционная (консолидирующая/объединяющая) функция?', answer: 'Эта функция формирует общее информационное пространство и общие ценности, объединяя общество', options: ['Социальная связь', 'Экономическое развитие', 'Технический прогресс', 'Политическая борьба'] },
+            { type: 'functions', text: 'Сколько функций журналистики обычно выделяется?', answer: 'Семь', options: ['Семь', 'Шесть', 'Восемь', 'Пять'] },
+            
+            // Современные вызовы медиа
+            { type: 'challenges', text: 'Почему традиционные СМИ теряют рекламные доходы?', answer: 'Google и другие цифровые площадки отбирают эти доходы у традиционных СМИ, предлагая более точный таргетинг', options: ['Конкуренция с цифровыми платформами', 'Снижение читательской аудитории', 'Экономический кризис', 'Политическое давление'] },
+            { type: 'challenges', text: 'Что такое subscription fatigue (усталость от подписок)?', answer: 'Такое название получила усталость пользователей от множества платных подписок на различные сервисы', options: ['Недовольство ценой', 'Перегруженность подписками', 'Технические проблемы', 'Неудобство использования'] },
+            { type: 'challenges', text: 'Что такое "фильтрующие пузыри" или echo-chambers?', answer: 'Это явление возникает, когда алгоритмы создают информационные пространства, где пользователь видит только совпадающую с его взглядами информацию', options: ['Персонализированная реклама', 'Социальная изоляция', 'Алгоритмическая фильтрация', 'Цензура информации'] },
+            { type: 'challenges', text: 'Что такое клиповое сознание?', answer: 'Это тип сознания, формируемый короткими форматами TikTok и Reels. Он угрожает жанрам глубокого анализа', options: ['Поверхностное восприятие', 'Быстрые реакции', 'Краткосрочная память', 'Мультизадачность'] },
+            { type: 'challenges', text: 'Почему важно внимание пользователя?', answer: 'Оно помогает продвигать контент, делает каналы и форматы популярными', options: ['Реклама', 'Рейтинги', 'Доходы', 'Популярность'] }
+        ];
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalAnswered = 0;
+        let streak = 0;
+        let gameMode = 'practice';
+        let timeLimit = 0;
+        let timeLeft = 0;
+        let timer = null;
+        let timerInterval = null;
+        let isPaused = false;
+        let selectedCategory = 'all';
+
+        function initializeFilters() {
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectedCategory = btn.dataset.category;
+                });
+            });
+        }
+
+        function getFilteredQuestions() {
+            if (selectedCategory === 'all') return [...questions];
+            return questions.filter(q => q.type === selectedCategory);
+        }
+
+        function startGame(mode) {
+            gameMode = mode;
+            currentQuestions = shuffleArray(getFilteredQuestions());
+            currentQuestionIndex = 0;
+            score = 0;
+            totalAnswered = 0;
+            streak = 0;
+            isPaused = false;
+            
+            switch(mode) {
+                case 'speed':
+                    timeLimit = 10;
+                    break;
+                case 'challenge':
+                    timeLimit = 5;
+                    break;
+                case 'practice':
+                    timeLimit = 0;
+                    break;
+            }
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('endScreen').style.display = 'none';
+            updateStats();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length) {
+                currentQuestions = shuffleArray(currentQuestions);
+                currentQuestionIndex = 0;
+            }
+            const question = currentQuestions[currentQuestionIndex];
+            document.getElementById('questionText').innerHTML = question.text;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            const shuffledOptions = shuffleArray([...question.options]);
+            shuffledOptions.forEach(option => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(option);
+                optionsContainer.appendChild(btn);
+            });
+            document.getElementById('feedback').style.display = 'none';
+            
+            if (timeLimit > 0){
+                startTimer();
+            } else {
+                document.getElementById('timeLeft').textContent = '∞';
+                document.getElementById('timerBar').style.width = '100%';
+            }
+        }
+
+        function startTimer() {
+            timeLeft = timeLimit;
+            document.getElementById('timeLeft').textContent = timeLeft;
+            document.getElementById('timerBar').style.width = '100%';
+            
+            timerInterval = setInterval(() => {
+                if (!isPaused) {
+                    timeLeft--;
+                    document.getElementById('timeLeft').textContent = timeLeft;
+                    const percentage = (timeLeft / timeLimit) * 100;
+                    document.getElementById('timerBar').style.width = percentage + '%';
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(timerInterval);
+                        selectAnswer(null); // Time up
+                    }
+                }
+            }, 1000);
+        }
+
+        function selectAnswer(selectedAnswer) {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            const question = currentQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.option-btn');
+            const feedback = document.getElementById('feedback');
+            
+            buttons.forEach(btn => btn.onclick = null); // Disable buttons
+            
+            if (selectedAnswer === question.answer) {
+                score++;
+                streak++;
+                buttons.forEach(btn => {
+                    if (btn.textContent === selectedAnswer) {
+                        btn.classList.add('correct');
+                    }
+                });
+                feedback.className = 'feedback correct';
+                feedback.textContent = '✅ Правильно!';
+            } else {
+                streak = 0;
+                if (selectedAnswer) {
+                    buttons.forEach(btn => {
+                        if (btn.textContent === selectedAnswer) {
+                            btn.classList.add('incorrect');
+                        }
+                    });
+                }
+                buttons.forEach(btn => {
+                    if (btn.textContent === question.answer) {
+                        btn.classList.add('correct');
+                    }
+                });
+                feedback.className = 'feedback incorrect';
+                feedback.textContent = selectedAnswer ? `❌ Неправильно! Правильный ответ: ${question.answer}` : `⏰ Время вышло! Правильный ответ: ${question.answer}`;
+            }
+            totalAnswered++;
+            feedback.style.display = 'block';
+            updateStats();
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 2000);
+        }
+
+        function skipQuestion() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        function pauseGame() {
+            isPaused = !isPaused;
+            const btn = document.getElementById('pauseBtn');
+            btn.textContent = isPaused ? 'Возобновить' : 'Пауза';
+        }
+
+        function updateStats() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('total').textContent = totalAnswered;
+            document.getElementById('streak').textContent = streak;
+        }
+
+        function endGame() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            const accuracy = totalAnswered > 0 ? Math.round((score / totalAnswered) * 100) : 0;
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalTotal').textContent = totalAnswered;
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+            let message = '';
+            if (accuracy >= 90) {
+                message = '🎉 Отличный результат! Вы эксперт по медиаграмотности!';
+            } else if (accuracy >= 75) {
+                message = '👍 Хорошая работа! Продолжайте учиться!';
+            } else if (accuracy >= 60) {
+                message = '📚 Нужны дополнительные занятия! Не расстраивайтесь!';
+            } else {
+                message = '🔍 Начните изучать основы медиаграмотности!';
+            }
+            
+            document.getElementById('finalMessage').textContent = message;
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('endScreen').style.display = 'block';
+        }
+
+        function restartGame() {
+            startGame(gameMode);
+        }
+
+        function backToMenu() {
+            document.getElementById('endScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Initialize
+        initializeFilters();
+    </script>
+</body>
+</html>
